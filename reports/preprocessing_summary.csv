@@ -1,0 +1,7 @@
+step,row_count,note
+raw,587466,2025년 기준 raw 데이터
+select_columns,587466,모델링 후보 컬럼 선택
+filter_residential,561525,주거용(RE) 데이터만 유지
+drop_missing_required,545765,핵심 컬럼 결측치 제거
+filter_invalid_values,545764,0 이하 가격/면적 및 비정상 건축연도 제거
+extract_lat_lon,545764,multipolygon에서 lat/lon 추출

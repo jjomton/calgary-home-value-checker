@@ -1,0 +1,9 @@
+feature,type,description
+land_size_sm,numeric,토지 면적
+building_age,numeric,건축연식
+lat,numeric,위도
+lon,numeric,경도
+comm_name,categorical,커뮤니티명
+land_use_designation,categorical,토지 이용 구분
+property_type,categorical,부동산 유형
+sub_property_use,categorical,세부 주거 용도
