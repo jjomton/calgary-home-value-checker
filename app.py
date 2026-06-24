@@ -221,6 +221,7 @@ with map_col:
             value=float(st.session_state.selected_lat),
             step=0.001,
             format="%.6f",
+            help="지도에서 선택한 위치의 위도입니다. 모델의 위치 변수로 사용됩니다.",
         )
     with coord_cols[1]:
         lon = st.number_input(
@@ -228,6 +229,7 @@ with map_col:
             value=float(st.session_state.selected_lon),
             step=0.001,
             format="%.6f",
+            help="지도에서 선택한 위치의 경도입니다. 모델의 위치 변수로 사용됩니다.",
         )
 
     st.session_state.selected_lat = lat
@@ -259,6 +261,7 @@ with input_col:
         min_value=1.0,
         value=float(round(default_listing / 1000) * 1000),
         step=10000.0,
+        help="확인하려는 매물의 호가입니다. 예측 감정평가액과 비교해 저렴/적정/비쌈을 판단합니다.",
     )
 
     basic_cols = st.columns(2)
@@ -268,6 +271,7 @@ with input_col:
             min_value=1.0,
             value=float(max(default_land_size, 1.0)),
             step=10.0,
+            help="토지 면적입니다. 단위는 제곱미터이며, 주택 가치에 영향을 줄 수 있는 주요 변수입니다.",
         )
     with basic_cols[1]:
         year_of_construction = st.number_input(
@@ -276,24 +280,28 @@ with input_col:
             max_value=BASE_YEAR,
             value=int(min(max(default_year, 1800), BASE_YEAR)),
             step=1,
+            help="건축연도입니다. 앱 내부에서 건축연식으로 변환되어 모델 입력값으로 사용됩니다.",
         )
 
     with st.expander("Advanced property categories", expanded=False):
-        comm_name = st.selectbox("Community", comm_options, index=option_index(comm_options, default_comm))
+        comm_name = st.selectbox("Community", comm_options, index=option_index(comm_options, default_comm), help="Calgary의 커뮤니티/동네 이름입니다. 지역별 감정평가액 차이를 반영합니다.")
         land_use_designation = st.selectbox(
             "Land use designation",
             land_use_options,
             index=option_index(land_use_options, default_land_use),
+            help="토지 이용 구분입니다. 주거 형태와 개발 가능성 등 토지의 성격을 나타냅니다.",
         )
         property_type = st.selectbox(
             "Property type",
             property_type_options,
             index=option_index(property_type_options, default_property_type),
+            help="부동산 유형입니다. 데이터에서 분류한 주택/토지의 큰 유형을 의미합니다.",
         )
         sub_property_use = st.selectbox(
             "Sub property use",
             sub_use_options,
             index=option_index(sub_use_options, default_sub_use),
+            help="세부 부동산 용도입니다. 주거용 안에서도 더 구체적인 용도/형태를 나타냅니다.",
         )
 
     input_df = pd.DataFrame(
@@ -347,3 +355,4 @@ with info_cols[1]:
 st.caption(
     "Educational reference only. The model predicts Calgary assessed value, not actual transaction price or investment advice."
 )
+
