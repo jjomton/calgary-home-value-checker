@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calgary Home Value Checker</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; color: #172033; background: #f6f8fb; }
+    main { max-width: 980px; margin: 0 auto; padding: 48px 24px; }
+    section { background: #fff; border: 1px solid #d9e1ec; border-radius: 8px; padding: 24px; margin: 18px 0; }
+    h1 { font-size: 34px; margin-bottom: 8px; }
+    h2 { font-size: 22px; margin-top: 0; }
+    p, li { line-height: 1.65; }
+    code { background: #eef2f7; padding: 2px 5px; border-radius: 4px; }
+    .muted { color: #5b6678; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .card { border: 1px solid #e1e7ef; border-radius: 8px; padding: 16px; background: #fbfcfe; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Calgary Home Value Checker</h1>
+    <p class="muted">Calgary 공공 주택 감정평가 데이터를 활용한 감정평가액 예측 및 호가 적정성 판단 프로젝트</p>
+
+    <section>
+      <h2>Project Overview</h2>
+      <p>본 프로젝트는 Calgary Current Year Property Assessments 데이터를 활용하여 주택 감정평가액을 예측하는 회귀 모델을 구축한 수업 과제입니다. 사용자는 지도에서 위치를 선택하고 매물 호가와 주택 특성을 입력하여 호가가 상대적으로 저렴한지, 적정한지, 비싼지 확인할 수 있습니다.</p>
+    </section>
+
+    <section>
+      <h2>Workflow</h2>
+      <div class="grid">
+        <div class="card"><strong>1. Data</strong><br />Calgary 공공 감정평가 데이터 수집 및 2025년 데이터 필터링</div>
+        <div class="card"><strong>2. EDA</strong><br />결측치, 분포, 상관관계, 커뮤니티별 가격 차이 확인</div>
+        <div class="card"><strong>3. Modeling</strong><br />Linear, Ridge, Lasso, Decision Tree, Random Forest 비교</div>
+        <div class="card"><strong>4. Tuning</strong><br />Random Forest 하이퍼파라미터 튜닝 후 최종 모델 선정</div>
+        <div class="card"><strong>5. App</strong><br />Streamlit 지도 기반 예측 앱 구현</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Model</h2>
+      <p>최종 모델은 Tuned Random Forest Regressor입니다. 모델 파일은 대용량이므로 GitHub에 포함하지 않고 Google Drive에서 앱 실행 시 다운로드하도록 구성했습니다.</p>
+    </section>
+
+    <section>
+      <h2>Links</h2>
+      <ul>
+        <li><a href="https://github.com/jjomton/calgary-home-value-checker">GitHub Repository</a></li>
+        <li><a href="PRD.md">Project PRD</a></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Disclaimer</h2>
+      <p>이 결과는 Calgary 감정평가액 데이터 기반 참고 지표이며 실제 매매가격, 투자 판단, 매수/매도 의사결정을 대체하지 않습니다.</p>
+    </section>
+  </main>
+</body>
+</html>
