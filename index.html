@@ -1,60 +1,208 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ko">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Calgary 공공 주택 감정평가 데이터를 활용한 머신러닝 주택 감정평가액 예측 프로젝트" />
   <title>Calgary Home Value Checker</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; color: #172033; background: #f6f8fb; }
-    main { max-width: 980px; margin: 0 auto; padding: 48px 24px; }
-    section { background: #fff; border: 1px solid #d9e1ec; border-radius: 8px; padding: 24px; margin: 18px 0; }
-    h1 { font-size: 34px; margin-bottom: 8px; }
-    h2 { font-size: 22px; margin-top: 0; }
-    p, li { line-height: 1.65; }
+    :root {
+      --ink: #172033;
+      --muted: #5f6b7a;
+      --line: #d9e2ee;
+      --panel: #ffffff;
+      --soft: #f5f8fc;
+      --brand: #0f766e;
+      --brand-dark: #115e59;
+      --accent: #2563eb;
+      --warn: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #eef7f6 0%, #f7f9fc 38%, #ffffff 100%);
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    header {
+      padding: 28px 0 14px;
+      border-bottom: 1px solid rgba(15, 118, 110, .16);
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    nav { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .brand { font-weight: 800; letter-spacing: .2px; }
+    .navlinks { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+    .hero { padding: 64px 0 34px; }
+    .hero-grid { display: grid; grid-template-columns: 1.04fr .96fr; gap: 34px; align-items: center; }
+    .eyebrow { color: var(--brand); font-weight: 800; text-transform: uppercase; font-size: 13px; letter-spacing: .08em; }
+    h1 { font-size: clamp(38px, 5vw, 62px); line-height: 1.02; margin: 12px 0 18px; letter-spacing: -.03em; }
+    .lead { font-size: 18px; line-height: 1.72; color: #334155; margin: 0 0 24px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; padding: 0 18px; border-radius: 7px;
+      border: 1px solid var(--line); font-weight: 700; background: #fff;
+    }
+    .button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .button.primary:hover { background: var(--brand-dark); text-decoration: none; }
+    .hero-card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 22px;
+      box-shadow: 0 22px 54px rgba(15, 23, 42, .09);
+    }
+    .metric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .metric { background: var(--soft); border: 1px solid #e5edf6; border-radius: 8px; padding: 16px; }
+    .metric strong { display: block; font-size: 24px; margin-bottom: 4px; }
+    .metric span { color: var(--muted); font-size: 13px; }
+    section { padding: 42px 0; }
+    h2 { font-size: 28px; margin: 0 0 18px; letter-spacing: -.02em; }
+    .sub { color: var(--muted); line-height: 1.65; margin: -4px 0 22px; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 20px; }
+    .card h3 { margin: 0 0 10px; font-size: 18px; }
+    .card p, .card li { color: #475569; line-height: 1.62; }
+    .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; counter-reset: step; }
+    .step { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px; position: relative; }
+    .step::before { counter-increment: step; content: counter(step); display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 800; margin-bottom: 12px; }
+    .media-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    figure { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    figure img { width: 100%; display: block; }
+    figcaption { padding: 12px 14px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .video { position: relative; padding-top: 56.25%; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: #0f172a; }
+    .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .note { background: #fff7ed; border: 1px solid #fed7aa; color: #7c2d12; border-radius: 8px; padding: 16px; line-height: 1.65; }
+    footer { padding: 34px 0 54px; color: var(--muted); border-top: 1px solid var(--line); margin-top: 30px; }
     code { background: #eef2f7; padding: 2px 5px; border-radius: 4px; }
-    .muted { color: #5b6678; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    .card { border: 1px solid #e1e7ef; border-radius: 8px; padding: 16px; background: #fbfcfe; }
+    @media (max-width: 880px) {
+      .hero-grid, .media-grid { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      header { position: static; }
+    }
+    @media (max-width: 560px) {
+      .metric-grid, .steps { grid-template-columns: 1fr; }
+      .navlinks { display: none; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Calgary Home Value Checker</h1>
-    <p class="muted">Calgary 공공 주택 감정평가 데이터를 활용한 감정평가액 예측 및 호가 적정성 판단 프로젝트</p>
+  <header>
+    <div class="wrap">
+      <nav>
+        <div class="brand">Calgary Home Value Checker</div>
+        <div class="navlinks">
+          <a href="#workflow">Workflow</a>
+          <a href="#model">Model</a>
+          <a href="#demo">Demo</a>
+          <a href="#report">Report</a>
+        </div>
+      </nav>
+    </div>
+  </header>
 
-    <section>
-      <h2>Project Overview</h2>
-      <p>본 프로젝트는 Calgary Current Year Property Assessments 데이터를 활용하여 주택 감정평가액을 예측하는 회귀 모델을 구축한 수업 과제입니다. 사용자는 지도에서 위치를 선택하고 매물 호가와 주택 특성을 입력하여 호가가 상대적으로 저렴한지, 적정한지, 비싼지 확인할 수 있습니다.</p>
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">Machine Learning Course Project</div>
+          <h1>지도에서 찍고, 호가가 적정한지 바로 확인합니다.</h1>
+          <p class="lead">Calgary 공공 주택 감정평가 데이터를 기반으로 예상 감정평가액을 예측하고, 입력 호가를 <strong>저렴 / 적정 / 비쌈</strong>으로 분류하는 Streamlit 지도 기반 데모 앱입니다.</p>
+          <div class="actions">
+            <a class="button primary" href="https://youtu.be/28iI_MMD4GE" target="_blank" rel="noreferrer">Watch Demo Video</a>
+            <a class="button" href="assets/final_report.pdf" target="_blank" rel="noreferrer">Open Final Report</a>
+            <a class="button" href="https://github.com/jjomton/calgary-home-value-checker" target="_blank" rel="noreferrer">GitHub Repository</a>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="metric-grid">
+            <div class="metric"><strong>2025</strong><span>분석 기준 연도</span></div>
+            <div class="metric"><strong>5+1</strong><span>기본 5개 모델 + 튜닝 모델</span></div>
+            <div class="metric"><strong>0.93</strong><span>Tuned Random Forest R²</span></div>
+            <div class="metric"><strong>95K</strong><span>최종 RMSE, CAD 기준</span></div>
+          </div>
+          <p class="sub" style="margin-top:18px;margin-bottom:0;">예측 대상은 실제 매매가격이 아니라 Calgary시의 감정평가액입니다. 결과는 투자 판단이 아닌 참고 지표입니다.</p>
+        </div>
+      </div>
     </section>
 
-    <section>
-      <h2>Workflow</h2>
-      <div class="grid">
-        <div class="card"><strong>1. Data</strong><br />Calgary 공공 감정평가 데이터 수집 및 2025년 데이터 필터링</div>
-        <div class="card"><strong>2. EDA</strong><br />결측치, 분포, 상관관계, 커뮤니티별 가격 차이 확인</div>
-        <div class="card"><strong>3. Modeling</strong><br />Linear, Ridge, Lasso, Decision Tree, Random Forest 비교</div>
-        <div class="card"><strong>4. Tuning</strong><br />Random Forest 하이퍼파라미터 튜닝 후 최종 모델 선정</div>
-        <div class="card"><strong>5. App</strong><br />Streamlit 지도 기반 예측 앱 구현</div>
+    <section id="workflow">
+      <div class="wrap">
+        <h2>Project Workflow</h2>
+        <p class="sub">PRD와 최종 보고서의 흐름에 맞춰 데이터 수집부터 앱 구현까지 하나의 재현 가능한 과정으로 구성했습니다.</p>
+        <div class="steps">
+          <div class="step"><strong>Data Importing</strong><br />Calgary Open Data에서 2025년 주택 감정평가 데이터 확보</div>
+          <div class="step"><strong>Preprocessing</strong><br />주거용 필터링, 숫자형 변환, 결측/이상치 처리, 좌표 추출</div>
+          <div class="step"><strong>EDA</strong><br />분포, 상관관계, 커뮤니티별 평가액 차이 확인</div>
+          <div class="step"><strong>Modeling</strong><br />Linear, Ridge, Lasso, Decision Tree, Random Forest 비교</div>
+          <div class="step"><strong>App Demo</strong><br />지도 클릭 기반 Streamlit UI로 호가 적정성 판단</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="model">
+      <div class="wrap">
+        <h2>Modeling Result</h2>
+        <p class="sub">기본 모델 비교 후 Random Forest를 최종 후보로 선정하고, 하이퍼파라미터 튜닝을 통해 성능을 개선했습니다.</p>
+        <div class="cards">
+          <div class="card"><h3>Target</h3><p><code>assessed_value</code><br />Calgary시가 산정한 주택 감정평가액</p></div>
+          <div class="card"><h3>Best Model</h3><p>Tuned Random Forest Regressor<br />비선형 관계와 범주형 변수 조합을 효과적으로 반영</p></div>
+          <div class="card"><h3>Evaluation</h3><p>MAE, MSE, RMSE, R²를 동일한 train/test split 기준으로 비교</p></div>
+        </div>
       </div>
     </section>
 
     <section>
-      <h2>Model</h2>
-      <p>최종 모델은 Tuned Random Forest Regressor입니다. 모델 파일은 대용량이므로 GitHub에 포함하지 않고 Google Drive에서 앱 실행 시 다운로드하도록 구성했습니다.</p>
+      <div class="wrap media-grid">
+        <figure>
+          <img src="assets/actual_vs_predicted.png" alt="Actual vs Predicted chart" />
+          <figcaption>최종 모델의 실제값 대비 예측값 비교. 점들이 기준선 주변에 가까울수록 예측이 안정적입니다.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/feature_importance.png" alt="Feature importance chart" />
+          <figcaption>Feature importance 결과. 세부 부동산 용도, 건축연식, 위치, 토지 면적 등이 주요 변수로 나타났습니다.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/correlation_heatmap.png" alt="Correlation heatmap" />
+          <figcaption>수치형 변수만으로는 선형 상관관계가 강하지 않아 비선형 모델 비교가 필요했습니다.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/top_communities.png" alt="Top communities chart" />
+          <figcaption>커뮤니티별 평균 감정평가액 차이가 뚜렷하여 지역 변수를 모델에 포함했습니다.</figcaption>
+        </figure>
+      </div>
     </section>
 
-    <section>
-      <h2>Links</h2>
-      <ul>
-        <li><a href="https://github.com/jjomton/calgary-home-value-checker">GitHub Repository</a></li>
-        <li><a href="PRD.md">Project PRD</a></li>
-      </ul>
+    <section id="demo">
+      <div class="wrap">
+        <h2>Demo Video</h2>
+        <p class="sub">지도에서 위치를 선택하고 호가를 입력해 예측 감정평가액과 비교하는 사용자 UI 시연 영상입니다.</p>
+        <div class="video">
+          <iframe src="https://www.youtube.com/embed/28iI_MMD4GE" title="Calgary Home Value Checker demo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+      </div>
     </section>
 
-    <section>
-      <h2>Disclaimer</h2>
-      <p>이 결과는 Calgary 감정평가액 데이터 기반 참고 지표이며 실제 매매가격, 투자 판단, 매수/매도 의사결정을 대체하지 않습니다.</p>
+    <section id="report">
+      <div class="wrap">
+        <h2>Deliverables</h2>
+        <div class="cards">
+          <div class="card"><h3>Final Report</h3><p>프로젝트 배경, 데이터 탐색, 모델 비교, 앱 구현, 트러블슈팅을 정리한 최종 보고서입니다.</p><p><a href="assets/final_report.pdf" target="_blank" rel="noreferrer">PDF 열기</a></p></div>
+          <div class="card"><h3>Notebook</h3><p>단일 제출 노트북에서 데이터 처리, EDA, 모델 학습, 튜닝, 저장 과정을 재현할 수 있습니다.</p><p><a href="https://github.com/jjomton/calgary-home-value-checker/blob/main/Calgary_Home_Value_ML_Project.ipynb" target="_blank" rel="noreferrer">Notebook 보기</a></p></div>
+          <div class="card"><h3>Source Code</h3><p>Streamlit 앱과 requirements, PRD, 시각화 산출물은 GitHub 저장소에서 확인할 수 있습니다.</p><p><a href="https://github.com/jjomton/calgary-home-value-checker" target="_blank" rel="noreferrer">Repository 보기</a></p></div>
+        </div>
+        <p class="note"><strong>Deployment note.</strong> 최종 모델 파일은 약 553MB로 GitHub에 직접 포함하지 않고 Google Drive에서 로드하도록 구성했습니다. Streamlit Cloud 배포는 대용량 모델 로딩 이슈가 있어 발표는 로컬 Streamlit 앱으로 진행합니다.</p>
+      </div>
     </section>
   </main>
+
+  <footer>
+    <div class="wrap">Calgary Home Value Checker · Machine Learning Project · Built with Python, scikit-learn, Streamlit and Folium</div>
+  </footer>
 </body>
 </html>
